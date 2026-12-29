@@ -1,0 +1,2 @@
+﻿model,tvm,mdd,sharpe,calmar,n_return_obs,final_nav,total_fees,n_trade_rows,n_fills,n_settlements,max_holdings,n_days
+equal_weight,0.08493881016666474,-0.9420702442688513,-0.3725912153542244,-0.9713301055841351,182,50963.28609999884,363.7138999999999,114,60,54,970,183

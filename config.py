@@ -47,6 +47,31 @@ ENV_KWARGS = {
     'turbulence_threshold': 90,
 }
 
+# ---- Appendix H (realistic-market supplement) parameters ----
+# Realistic-market supplement. The main experiment keeps ENV_KWARGS unchanged.
+PLAN_C = {
+    'multiplier': 10000,              # one contract = 10,000 ETF units
+    'initial_amount': 600000,         # CNY
+    'hmax_contracts': 30,             # daily net trade limit, contracts
+    'max_position_contracts': 480,    # per-series position cap, contracts
+    'buy_cost_pct': [0.0001] * 6,
+    'sell_cost_pct': [0.0001] * 6,
+    'reward_scaling': 1.0,            # reward = dNAV / V0
+    'state_space': 1 + 2 * 6 + len(INDICATORS) * 6,
+    'turbulence_threshold': None,     # expiry handled by intrinsic settlement
+    # Bid-ask spread scenarios: (abs half-spread in CNY, pct half-spread)
+    'spreads': [
+        ('S0_raw', 0.0, 0.0),
+        ('S1_tick', 0.0001, 0.0),
+        ('S2_050pct', 0.0, 0.005),
+        ('S3_100pct', 0.0, 0.01),
+    ],
+}
+
+# Extended-sample split used by Appendix H (no validation set).
+PLAN_C_TRAIN_END = '2023-04-01'   # exclusive
+PLAN_C_TEST_END = '2023-12-30'    # exclusive
+
 # ---- Training Hyperparameters ----
 TRAIN_TIMESTEPS = {
     'a2c': 50000,

@@ -7,22 +7,23 @@ Code accompanying the paper *"Autonomous Trading Agents for Option Portfolio Opt
 ## Protocol at a glance
 
 - **No validation set.** For every algorithm and every random seed, the model obtained at the end of training is used directly. No checkpoint selection is performed.
-- **Three random seeds** (42, 123, 456). Results are reported as mean ± standard deviation, and paired *t*-tests are computed on the pooled daily returns.
-- **Three configurations** reported in the paper:
+- **Three random seeds** (42, 123, 456). Results are reported as mean ± standard deviation. Because the seeds share the same market dates, paired tests average the PPO-minus-comparator difference across seeds on each date (n = 182), with moving-block bootstrap intervals and Holm adjustment across six comparisons.
+- **Configurations** reported in the paper:
 
 | Paper section | Configuration | Training / test window | Produced by |
 |---------------|---------------|------------------------|-------------|
 | 4.2 | Main experiment | train 2022-07-01 – 2023-03-31 (184 d) / test 2023-04-03 – 2023-05-31 (39 d) | `walk_forward_noval.py` |
-| 4.3 | Second rebalancing window | train 2023-01-03 – 2023-09-28 (182 d) / test 2023-10-09 – 2023-11-30 (39 d) | `walk_forward_noval.py` |
-| 4.4 | Extended sample | train 2022-01-04 – 2023-03-31 (301 d) / test 2023-04-03 – 2023-12-29 (183 d) | `extended_noval.py` |
+| 4.3.3 | Second rebalancing window | train 2023-01-03 – 2023-09-28 (182 d) / test 2023-10-09 – 2023-11-30 (39 d) | `walk_forward_noval.py` |
+| 4.3.4 | Extended sample | train 2022-01-04 – 2023-03-31 (301 d) / test 2023-04-03 – 2023-12-29 (183 d) | `extended_noval.py` |
 | 4.5 | Supplementary (American options) | single exploratory window, three reward specifications | `soybean_meal_american_options/` |
+| Appendix H | Realistic-market supplement | train 2022-01-04 – 2023-03-31 (301 d) / test 2023-04-03 – 2023-12-29 (183 d) | `run_appendix_c.py` |
 
-The main experiment and the second rebalancing window are two of the seven consecutive windows produced by the rolling procedure in `walk_forward_noval.py`; the remaining windows of the same rolling backtest are not reported in the paper.
+The main experiment and the second rebalancing window are two of the seven consecutive windows produced by `walk_forward_noval.py`; all seven windows are reported in Appendix A2, with the main-text two-window comparison explicitly treated as a window-shift check rather than an independent replication.
 
 ## Project Structure
 
 ```
-hs300-option-rl/
+Autonomous-Trading-Agents-for-Option-Portfolio-Optimization/
 ├── config.py                   # Configuration (paths, hyperparameters, indicators)
 ├── data_loader.py              # Data loading, contract selection, HV / BS Greeks
 ├── trading_env.py              # Custom Gymnasium trading environment
@@ -45,7 +46,25 @@ hs300-option-rl/
 ├── verify_paper_numbers.py     # Cross-checks every number in the paper
 │                               #   against the stored result files
 ├── verify_tables12.py          # Recomputes Tables 1-2 descriptive statistics
+├── major3_stats.py             # Date-level tests, block bootstrap, Holm correction
 │
+├── env_c.py                    # Appendix H realistic-market environment
+├── run_appendix_c.py           # Train/evaluate Appendix H (5 algorithms x 3 seeds)
+├── benchmark_equal_weight_c.py # Appendix H equal-weight benchmark
+├── summarize_appendix_c.py     # Appendix H performance table
+├── summarize_spreads.py        # Appendix H spread scenarios S1-S3
+├── verify_ledger.py            # Appendix H ledger identities and key-date tables
+├── verify_plan_c_env.py        # Appendix H environment acceptance checks
+│
+├── results_wf_noval/           # Seven rolling windows, three seeds
+├── results_ext_noval/          # Extended sample, three seeds
+├── results_appendix_C/         # Appendix H results, spread replays, ledgers
+├── results_major3/             # Table 7 date-level stats and Appendix A2 table
+├── trained_models_appendix_C/  # Appendix H model archives (GitHub Release)
+├── data/                       # Derived panels and Tushare fetch script
+├── ledgers/                    # Combined key-date ledger extracts
+├── figures/                    # Appendix H figure and plotting script
+├── docs/                       # Data dictionary, protocol, verification report
 ├── soybean_meal_american_options/  # Supplementary American-option experiment (4.5)
 ├── requirements.txt
 └── README.md
@@ -69,9 +88,16 @@ python extended_noval.py
 
 # Supplementary American-option experiment
 python soybean_meal_american_options/main.py
+
+# Appendix H realistic-market supplement: 15 baseline runs + spread replays
+python run_appendix_c.py --all
+python benchmark_equal_weight_c.py
+python summarize_appendix_c.py
+python summarize_spreads.py
+python verify_ledger.py
 ```
 
-Backtest outputs (`results*/`), trained model archives (`*.zip`) and the input data are **not** tracked in git; they are regenerated by running the scripts above.
+The result CSV files, ledgers, derived data panels, and figures are tracked in this repository. Trained model archives (`*.zip`) are excluded from the Git tree and attached to the tagged GitHub Release. Raw Tushare option bars are not redistributed; the derived panels in `data/` and the fetch script document how to rebuild them.
 
 ## Reproducing the Reported Numbers
 
@@ -98,10 +124,25 @@ python verify_tables12.py
 # Redraw the seven NAV figures with both benchmarks
 # (buy-and-hold ETF and equal-weight option portfolio).
 python plot_paper_nav_with_ew.py
+
+# Recompute date-level tests (Table 7) and the Appendix A2 seven-window table.
+python major3_stats.py
+
+# Verify Appendix H ledgers and export key-date tables.
+python verify_ledger.py
+
+# Redraw the Appendix H NAV figure.
+python figures/plot_appendix_C_nav.py
 ```
 
-Both checkers report `PASS` when the value recomputed from the stored results
-matches the paper value within rounding tolerance, and `DIFF` otherwise.
+`verify_tables12.py`, `verify_ledger.py`, `verify_plan_c_env.py`, and
+`major3_stats.py` run directly from the repository root using the archived
+`data/` and `results_*/` files. `verify_paper_numbers.py` is the legacy
+full-manuscript cross-checker; it expects the original in-sample result archive
+and can be pointed at it with the `EXP_MAIN_DIR`, `EXP_SECOND_DIR`,
+`EXP_EXT_DIR`, and `EXP_SOY_DIR` environment variables. The Appendix H ledger
+check reports `PASS` for all 15 baseline runs (23 checks per run); see
+`docs/verification_report.md`.
 
 ## Pipeline Overview
 
@@ -171,3 +212,38 @@ Non-turnover days carry forward the previous period's contracts.
 | PPO | 200,000 | lr = 0.00025, batch = 128, n_steps = 2048 |
 | TD3 | 50,000 | lr = 0.001, batch = 50, buffer = 100k |
 | SAC | 70,000 | lr = 0.0001, batch = 50, buffer = 100k, ent_coef = auto_0.1 |
+
+## Appendix H: Realistic-Market Supplement
+
+Appendix H keeps the main experiment unchanged and adds a separate whole-contract,
+next-open supplement with:
+
+- initial capital 600,000 CNY, contract multiplier 10,000 ETF units;
+- long-only integer contracts, at most 480 contracts per series, at most 30 net
+  contracts per series per day;
+- close-of-day observation and order submission, next-session open fill;
+- 0.01% proportional fee per side, also charged on expiry settlement notional;
+- baseline S0 with no bid-ask spread and spread scenarios S1 (one tick),
+  S2 (0.5%) and S3 (1.0%);
+- 15 training runs (5 algorithms x 3 seeds) and 45 spread replays;
+- equal-weight option and buy-and-hold ETF benchmarks under the same rules.
+
+The protocol is documented in `docs/appendix_protocol.md`, units and ledger
+fields in `docs/data_dictionary.md`, and ledger verification in
+`docs/verification_report.md`. Key-date extracts are in
+`ledgers/key_dates_20230403_20230426.csv`; full trade and daily ledgers are in
+`results_appendix_C/<run>/trades.csv` and `daily.csv`.
+
+## Data and Ledger Archive
+
+- `data/selected_contracts_2022_2023.csv`: 484 trading days x 6 selected
+  contracts, with HV, implied volatility, Delta, Gamma, Vega and moneyness.
+- `data/etf_510300_2022_2023.csv`: underlying ETF closes.
+- `data/fetch_tushare.py`: rebuilds the raw Tushare inputs from a user token.
+- `results_wf_noval/`: seven rolling windows, three seeds.
+- `results_ext_noval/`: extended sample, three seeds.
+- `results_appendix_C/`: Appendix H results, spread replays, benchmarks, ledgers.
+- `results_major3/`: date-level tests and the Appendix A2 seven-window table.
+
+Model archives are attached to the GitHub Release tagged `v2.0-appendix`.
+No API token or raw third-party option bars are included in the repository.

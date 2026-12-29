@@ -13,12 +13,13 @@ build/
 期权数据/
 futures_cache.csv
 
-# Model outputs and backtest results (regenerable, several hundred MB)
-trained_models/
+# Model archives (attached to the GitHub Release, not tracked in the Git tree)
+trained_models*/
+*.zip
+
+# Local caches
 datasets/
 tensorboard_log/
-results*/
-*.zip
 
 # IDE
 .idea/

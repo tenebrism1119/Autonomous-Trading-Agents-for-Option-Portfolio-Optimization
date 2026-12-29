@@ -1,0 +1,28 @@
+﻿check,status,detail
+A1 three buy fills on 4/4,PASS,n=3
+A2 trade_date is 4/4,PASS,['2023-04-04']
+A3 filled 30 each,PASS,"[30, 30, 30]"
+A4 fill price equals 4/4 open,PASS,"used=[0.0103, 0.027, 0.0651] open=[0.0103, 0.027, 0.0651]"
+"A5 gross amount matches open x 30 x 10,000",PASS,got=30720.00 expect=30720.00
+"A6 gross equals protocol 30,720 CNY",PASS,got=30720.00
+A7 fee equals 0.01% of notional,PASS,got=3.0720 expect=3.0720
+A8 cash after fill,PASS,got=569276.93 expect=569276.93
+A9 holdings 30 each,PASS,"[0, 0, 0, 30, 30, 30]"
+"B1 expiry settlement total is 950,400 CNY",PASS,got=950400.00
+"B2 intrinsic values s1=0, s2=0.049, s3=0.149",PASS,"{'s1': 0.0, 's2': 0.04899999999999993, 's3': 0.14899999999999958}"
+B3 holdings zero after settlement,PASS,"[0, 0, 0, 0, 0, 0]"
+C1 step count covers the window,PASS,steps=182 n_days=183
+C2 cash identity on all trade rows,PASS,n=1036
+C3 holdings identity on all trade rows,PASS,
+"C4 gross == filled x price x 10,000",PASS,
+C5 fee == gross x rate,PASS,
+C6 nav == cash + holdings value,PASS,
+C7 daily return from nav,PASS,
+C8 cumulative return from nav,PASS,
+D1 cash never negative,PASS,min=410890.7395
+D2 position cap respected,PASS,max=60
+D3 daily return observations == 182,PASS,n=182
+D4 final fees reconcile with ledger,PASS,ledger=408.7130 daily=408.7130
+E1 state dimension is 67,PASS,len=67
+E2 cash leg scaled by V0,PASS,
+E3 holdings leg scaled by 480,PASS,

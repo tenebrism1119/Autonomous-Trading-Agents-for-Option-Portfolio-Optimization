@@ -1,0 +1,6 @@
+Appendix H realistic-market supplement: 5 algorithms x 3 seeds x 182 return days (15 baseline runs).
+Mean TVM (descending): PPO 10.31 +/- 0.48; SAC 8.67 +/- 0.11; DDPG 5.12 +/- 4.27; TD3 4.64 +/- 5.38; A2C 2.79 +/- 2.57.
+Best mean TVM: PPO 10.31 (range 9.95-10.85), Sharpe 2.73, MDD -54.64%.
+Buy-and-hold ETF: TVM 0.858, Sharpe -1.54, MDD -18.9%.
+Equal-weight option portfolio: TVM 0.085, Sharpe -0.37, MDD -94.2%.
+Full per-run and per-algorithm summaries are in summary_by_run.csv and summary_by_algo.csv.
