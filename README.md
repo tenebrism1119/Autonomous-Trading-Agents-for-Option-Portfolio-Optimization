@@ -18,7 +18,7 @@ Code accompanying the paper *"Autonomous Trading Agents for Option Portfolio Opt
 | 4.5 | Supplementary (American options) | single exploratory window, three reward specifications | `soybean_meal_american_options/` |
 | Appendix H | Realistic-market supplement | train 2022-01-04 – 2023-03-31 (301 d) / test 2023-04-03 – 2023-12-29 (183 d) | `run_appendix_c.py` |
 
-The main experiment and the second rebalancing window are two of the seven consecutive windows produced by `walk_forward_noval.py`; all seven windows are reported in Appendix A2, with the main-text two-window comparison explicitly treated as a window-shift check rather than an independent replication.
+The main experiment and the second rebalancing window are two of the seven consecutive windows produced by `walk_forward_noval.py`; all seven windows are reported in Appendix I, together with the train/test market-condition table explaining why the two main-text windows (the only down-trending train/test pair) were highlighted.
 
 ## Project Structure
 
@@ -59,7 +59,7 @@ Autonomous-Trading-Agents-for-Option-Portfolio-Optimization/
 ├── results_wf_noval/           # Seven rolling windows, three seeds
 ├── results_ext_noval/          # Extended sample, three seeds
 ├── results_appendix_C/         # Appendix H results, spread replays, ledgers
-├── results_major3/             # Table 7 date-level stats and Appendix A2 table
+├── results_major3/             # Table 7 date-level stats and Appendix I table
 ├── trained_models_appendix_C/  # Appendix H model archives (GitHub Release)
 ├── data/                       # Derived panels and Tushare fetch script
 ├── ledgers/                    # Combined key-date ledger extracts
@@ -125,7 +125,7 @@ python verify_tables12.py
 # (buy-and-hold ETF and equal-weight option portfolio).
 python plot_paper_nav_with_ew.py
 
-# Recompute date-level tests (Table 7) and the Appendix A2 seven-window table.
+# Recompute date-level tests (Table 7) and the Appendix I seven-window table.
 python major3_stats.py
 
 # Verify Appendix H ledgers and export key-date tables.
@@ -243,7 +243,7 @@ fields in `docs/data_dictionary.md`, and ledger verification in
 - `results_wf_noval/`: seven rolling windows, three seeds.
 - `results_ext_noval/`: extended sample, three seeds.
 - `results_appendix_C/`: Appendix H results, spread replays, benchmarks, ledgers.
-- `results_major3/`: date-level tests and the Appendix A2 seven-window table.
+- `results_major3/`: date-level tests and the Appendix I seven-window table.
 
 Model archives are attached to the GitHub Release tagged `v2.0-appendix`.
 No API token or raw third-party option bars are included in the repository.
